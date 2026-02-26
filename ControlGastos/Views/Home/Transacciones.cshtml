@@ -1,0 +1,372 @@
+@{
+    ViewBag.Title = "Transacciones";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var categorias = ViewBag.Categorias as List<ControlGastos.Models.Categoria>;
+}
+
+<div class="fade-in">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 style="font-family: 'Crimson Pro', serif; font-weight: 600;">
+                    <i class="fas fa-list-alt me-2"></i>Gestion de Transacciones
+                </h2>
+                <button type="button" class="btn btn-custom-success" data-bs-toggle="modal" data-bs-target="#modalTransaccion" onclick="limpiarFormulario()">
+                    <i class="fas fa-plus me-2"></i>Nueva Transaccion
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-body-custom">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label-custom">Fecha Inicio</label>
+                            <input type="date" id="filtroFechaInicio" class="form-control form-control-custom" />
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label-custom">Fecha Fin</label>
+                            <input type="date" id="filtroFechaFin" class="form-control form-control-custom" />
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label-custom">Categoria</label>
+                            <select id="filtroCategoria" class="form-select form-control-custom">
+                                <option value="">Todas</option>
+                                @if (categorias != null)
+                                {
+                                    foreach (var cat in categorias)
+                                    {
+                                        <option value="@cat.CategoriaID">@cat.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label-custom">Tipo</label>
+                            <select id="filtroTipo" class="form-select form-control-custom">
+                                <option value="">Todos</option>
+                                <option value="Gasto">Gasto</option>
+                                <option value="Ingreso">Ingreso</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="button" class="btn btn-custom-primary me-2" onclick="buscarTransacciones()">
+                                <i class="fas fa-search me-2"></i>Buscar
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="limpiarFiltros()">
+                                <i class="fas fa-eraser me-2"></i>Limpiar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <i class="fas fa-table me-2"></i>Listado de Transacciones
+                </div>
+                <div class="card-body-custom">
+                    <div class="table-responsive">
+                        <table class="table table-custom">
+                            <thead>
+                                <tr>
+                                    <th width="10%">Fecha</th>
+                                    <th width="25%">Concepto</th>
+                                    <th width="15%">Categoria</th>
+                                    <th width="10%">Tipo</th>
+                                    <th width="15%">Monto</th>
+                                    <th width="25%">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaTransacciones">
+                                <tr>
+                                    <td colspan="6" class="text-center py-4">
+                                        <div class="spinner-custom mx-auto"></div>
+                                        <p class="mt-3 text-muted">Cargando transacciones...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalTransaccion" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius: 16px; border: none;">
+            <div class="modal-header" style="background: var(--primary); color: white; border-radius: 16px 16px 0 0;">
+                <h5 class="modal-title" id="modalTitulo">
+                    <i class="fas fa-plus-circle me-2"></i>Nueva Transaccion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 2rem;">
+                <form id="formTransaccion">
+                    <input type="hidden" id="transaccionId" />
+                    
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label-custom">Concepto <span class="text-danger">*</span></label>
+                            <input type="text" id="concepto" class="form-control form-control-custom" required 
+                                   placeholder="Ej: Supermercado, Salario, etc." />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label-custom">Fecha <span class="text-danger">*</span></label>
+                            <input type="date" id="fechaTransaccion" class="form-control form-control-custom" required />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-custom">Categoria <span class="text-danger">*</span></label>
+                            <select id="categoriaId" class="form-select form-control-custom" required>
+                                <option value="">Selecciona una categoria</option>
+                                @if (categorias != null)
+                                {
+                                    foreach (var cat in categorias)
+                                    {
+                                        <option value="@cat.CategoriaID" data-icon="@cat.Icono" data-color="@cat.Color">
+                                            @cat.Nombre
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-custom">Tipo <span class="text-danger">*</span></label>
+                            <select id="tipoTransaccion" class="form-select form-control-custom" required>
+                                <option value="Gasto">Gasto</option>
+                                <option value="Ingreso">Ingreso</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-custom">Monto <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="background: var(--primary); color: white; border: none;">$</span>
+                                <input type="number" id="monto" class="form-control form-control-custom" 
+                                       step="0.01" min="0.01" required placeholder="0.00" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom">Notas</label>
+                        <textarea id="notas" class="form-control form-control-custom" rows="3" 
+                                  placeholder="Agrega notas adicionales (opcional)"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid var(--border); padding: 1.5rem;">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-custom-success" onclick="guardarTransaccion()">
+                    <i class="fas fa-save me-2"></i>Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+    $(document).ready(function() {
+        $('#fechaTransaccion').val(new Date().toISOString().split('T')[0]);
+        
+        buscarTransacciones();
+    });
+
+    function buscarTransacciones() {
+        const filtro = {
+            FechaInicio: $('#filtroFechaInicio').val() || null,
+            FechaFin: $('#filtroFechaFin').val() || null,
+            CategoriaID: $('#filtroCategoria').val() || null,
+            TipoTransaccion: $('#filtroTipo').val() || null
+        };
+
+        $.ajax({
+            url: '@Url.Action("ObtenerTransacciones", "Home")',
+            type: 'POST',
+            data: filtro,
+            success: function(response) {
+                if (response.Exito) {
+                    mostrarTransacciones(response.Datos);
+                } else {
+                    alert('Error: ' + response.Mensaje);
+                }
+            },
+            error: function() {
+                alert('Error al cargar las transacciones');
+            }
+        });
+    }
+
+    function mostrarTransacciones(transacciones) {
+        let html = '';
+        
+        if (transacciones && transacciones.length > 0) {
+            transacciones.forEach(function(trans) {
+                const fecha = new Date(trans.FechaTransaccion).toLocaleDateString('es-MX');
+                const monto = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(trans.Monto);
+                const signo = trans.TipoTransaccion === 'Gasto' ? '-' : '+';
+                const colorMonto = trans.TipoTransaccion === 'Gasto' ? 'var(--danger)' : 'var(--success)';
+                
+                html += `
+                    <tr>
+                        <td>${fecha}</td>
+                        <td>
+                            <strong>${trans.Concepto}</strong>
+                            ${trans.Notas ? '<br><small class="text-muted">' + trans.Notas + '</small>' : ''}
+                        </td>
+                        <td>
+                            <i class="fas fa-${trans.CategoriaIcono} me-1" style="color: ${trans.CategoriaColor};"></i>
+                            ${trans.CategoriaNombre}
+                        </td>
+                        <td>
+                            <span class="badge-custom badge-${trans.TipoTransaccion.toLowerCase()}">
+                                ${trans.TipoTransaccion}
+                            </span>
+                        </td>
+                        <td>
+                            <strong style="color: ${colorMonto}; font-size: 1.1rem;">
+                                ${signo}${monto}
+                            </strong>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger" onclick="eliminarTransaccion(${trans.TransaccionID})" 
+                                    style="border-radius: 8px;">
+                                <i class="fas fa-trash me-1"></i>Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        } else {
+            html = `
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x mb-3" style="color: var(--border);"></i>
+                        <p class="text-muted mb-0">No se encontraron transacciones</p>
+                    </td>
+                </tr>
+            `;
+        }
+        
+        $('#tablaTransacciones').html(html);
+    }
+
+    function limpiarFormulario() {
+        $('#formTransaccion')[0].reset();
+        $('#transaccionId').val('');
+        $('#fechaTransaccion').val(new Date().toISOString().split('T')[0]);
+        $('#modalTitulo').html('<i class="fas fa-plus-circle me-2"></i>Nueva Transaccion');
+    }
+
+    function guardarTransaccion() {
+        if (!$('#formTransaccion')[0].checkValidity()) {
+            $('#formTransaccion')[0].reportValidity();
+            return;
+        }
+
+        const transaccion = {
+            TransaccionID: $('#transaccionId').val() || 0,
+            Concepto: $('#concepto').val(),
+            Monto: parseFloat($('#monto').val()),
+            CategoriaID: parseInt($('#categoriaId').val()),
+            FechaTransaccion: $('#fechaTransaccion').val(),
+            Notas: $('#notas').val(),
+            TipoTransaccion: $('#tipoTransaccion').val()
+        };
+
+        $.ajax({
+            url: '@Url.Action("CrearTransaccion", "Home")',
+            type: 'POST',
+            data: {
+                ...transaccion,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function(response) {
+                if (response.Exito) {
+                    $('#modalTransaccion').modal('hide');
+                    buscarTransacciones();
+                    
+                    mostrarNotificacion('success', response.Mensaje);
+                } else {
+                    alert('Error: ' + response.Mensaje);
+                }
+            },
+            error: function() {
+                alert('Error al guardar la transaccion');
+            }
+        });
+    }
+
+    function eliminarTransaccion(id) {
+        if (!confirm('Estas seguro de eliminar esta transaccion?')) {
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("EliminarTransaccion", "Home")',
+            type: 'POST',
+            data: {
+                id: id,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function(response) {
+                if (response.Exito) {
+                    buscarTransacciones();
+                    mostrarNotificacion('success', response.Mensaje);
+                } else {
+                    alert('Error: ' + response.Mensaje);
+                }
+            },
+            error: function() {
+                alert('Error al eliminar la transaccion');
+            }
+        });
+    }
+
+    function limpiarFiltros() {
+        $('#filtroFechaInicio').val('');
+        $('#filtroFechaFin').val('');
+        $('#filtroCategoria').val('');
+        $('#filtroTipo').val('');
+        buscarTransacciones();
+    }
+
+    function mostrarNotificacion(tipo, mensaje) {
+        const color = tipo === 'success' ? 'var(--success)' : 'var(--danger)';
+        const icono = tipo === 'success' ? 'check-circle' : 'exclamation-circle';
+        
+        const notif = $(`
+            <div class="alert" style="position: fixed; top: 80px; right: 20px; z-index: 9999; 
+                 background: white; border-left: 4px solid ${color}; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                 border-radius: 12px; padding: 1rem 1.5rem; min-width: 300px;">
+                <i class="fas fa-${icono} me-2" style="color: ${color};"></i>
+                <strong>${mensaje}</strong>
+            </div>
+        `);
+        
+        $('body').append(notif);
+        setTimeout(() => notif.fadeOut(() => notif.remove()), 3000);
+    }
+</script>
+
+@Html.AntiForgeryToken()
+}

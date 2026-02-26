@@ -1,0 +1,352 @@
+@model ControlGastos.Models.DashboardViewModel
+
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="fade-in">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-body-custom">
+                    <div class="row align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Fecha Inicio</label>
+                            <input type="date" id="fechaInicio" class="form-control form-control-custom" 
+                                   value="@Model.FechaInicio.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Fecha Fin</label>
+                            <input type="date" id="fechaFin" class="form-control form-control-custom" 
+                                   value="@Model.FechaFin.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-custom-primary w-100" onclick="actualizarDashboard()">
+                                <i class="fas fa-sync-alt me-2"></i>Actualizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card-custom" style="border-left: 4px solid var(--danger);">
+                <div class="card-body-custom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1" style="font-size: 0.9rem; font-weight: 600;">TOTAL GASTOS</p>
+                            <h2 class="mb-0" style="color: var(--danger); font-weight: 700;" id="totalGastos">
+                                @Model.TotalGastos.ToString("C2")
+                            </h2>
+                            <small class="text-muted" id="numGastos">@Model.NumeroGastos transacciones</small>
+                        </div>
+                        <div style="font-size: 3rem; color: var(--danger); opacity: 0.2;">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card-custom" style="border-left: 4px solid var(--success);">
+                <div class="card-body-custom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1" style="font-size: 0.9rem; font-weight: 600;">TOTAL INGRESOS</p>
+                            <h2 class="mb-0" style="color: var(--success); font-weight: 700;" id="totalIngresos">
+                                @Model.TotalIngresos.ToString("C2")
+                            </h2>
+                            <small class="text-muted" id="numIngresos">@Model.NumeroIngresos transacciones</small>
+                        </div>
+                        <div style="font-size: 3rem; color: var(--success); opacity: 0.2;">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card-custom" style="border-left: 4px solid var(--primary);">
+                <div class="card-body-custom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1" style="font-size: 0.9rem; font-weight: 600;">BALANCE</p>
+                            <h2 class="mb-0" style="color: var(--primary); font-weight: 700;" id="balance">
+                                @Model.Balance.ToString("C2")
+                            </h2>
+                            <small class="text-muted">Ingresos - Gastos</small>
+                        </div>
+                        <div style="font-size: 3rem; color: var(--primary); opacity: 0.2;">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-7 mb-3">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <i class="fas fa-chart-pie me-2"></i>Distribucion de Gastos
+                </div>
+                <div class="card-body-custom">
+                    <canvas id="chartGastos" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 mb-3">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <i class="fas fa-layer-group me-2"></i>Por Categoria
+                </div>
+                <div class="card-body-custom" style="max-height: 400px; overflow-y: auto;">
+                    <div id="categoriasList">
+                        @if (Model.GastosPorCategoria != null && Model.GastosPorCategoria.Any())
+                        {
+                            foreach (var gasto in Model.GastosPorCategoria)
+                            {
+                                <div class="mb-3 p-3" style="background: #f8f9fa; border-radius: 12px; border-left: 4px solid @gasto.Color;">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-@gasto.Icono me-2" style="color: @gasto.Color; font-size: 1.5rem;"></i>
+                                            <strong>@gasto.Categoria</strong>
+                                        </div>
+                                        <span class="badge badge-custom" style="background: @(gasto.Color)20; color: @gasto.Color;">
+                                            @gasto.Porcentaje%
+                                        </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span style="font-size: 1.2rem; font-weight: 700;">@gasto.Total.ToString("C2")</span>
+                                        <small class="text-muted">@gasto.Cantidad transacciones</small>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x mb-3" style="color: var(--border);"></i>
+                                <p class="text-muted">No hay gastos registrados</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-history me-2"></i>Ultimas Transacciones</span>
+                    <a href="@Url.Action("Transacciones", "Home")" class="btn btn-sm" style="background: white; color: var(--primary);">
+                        Ver todas <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body-custom">
+                    <div class="table-responsive">
+                        <table class="table table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Concepto</th>
+                                    <th>Categoria</th>
+                                    <th>Tipo</th>
+                                    <th>Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transaccionesTable">
+                                @if (Model.UltimasTransacciones != null && Model.UltimasTransacciones.Any())
+                                {
+                                    foreach (var trans in Model.UltimasTransacciones)
+                                    {
+                                        <tr>
+                                            <td>@trans.FechaTransaccion.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                <strong>@trans.Concepto</strong>
+                                                @if (!string.IsNullOrEmpty(trans.Notas))
+                                                {
+                                                    <br /><small class="text-muted">@trans.Notas</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-@trans.CategoriaIcono me-1" style="color: @trans.CategoriaColor;"></i>
+                                                @trans.CategoriaNombre
+                                            </td>
+                                            <td>
+                                                <span class="badge-custom badge-@(trans.TipoTransaccion.ToLower())">
+                                                    @trans.TipoTransaccion
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <strong style="color: @(trans.TipoTransaccion == "Gasto" ? "var(--danger)" : "var(--success)");">
+                                                    @(trans.TipoTransaccion == "Gasto" ? "-" : "+")@trans.Monto.ToString("C2")
+                                                </strong>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <i class="fas fa-inbox fa-2x mb-2" style="color: var(--border);"></i>
+                                            <p class="text-muted mb-0">No hay transacciones registradas</p>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+    let chartGastos;
+    
+    const categoriasData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.GastosPorCategoria ?? new List<ControlGastos.Models.GastoPorCategoria>()));
+
+    $(document).ready(function() {
+        inicializarGrafico();
+    });
+
+    function inicializarGrafico() {
+        const ctx = document.getElementById('chartGastos').getContext('2d');
+        
+        if (chartGastos) {
+            chartGastos.destroy();
+        }
+
+        const labels = categoriasData.map(c => c.Categoria);
+        const data = categoriasData.map(c => c.Total);
+        const colors = categoriasData.map(c => c.Color);
+
+        chartGastos = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: colors,
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            font: {
+                                family: "'Plus Jakarta Sans', sans-serif",
+                                size: 12,
+                                weight: '600'
+                            },
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': $' + context.parsed.toLocaleString('es-MX', {minimumFractionDigits: 2});
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function actualizarDashboard() {
+        const fechaInicio = $('#fechaInicio').val();
+        const fechaFin = $('#fechaFin').val();
+
+        if (!fechaInicio || !fechaFin) {
+            alert('Por favor selecciona ambas fechas');
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("ObtenerDashboard", "Home")',
+            type: 'POST',
+            data: {
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin
+            },
+            success: function(response) {
+                if (response.Exito) {
+                    const data = response.Datos;
+                    
+                    // Totales
+                    $('#totalGastos').text('$' + data.TotalGastos.toLocaleString('es-MX', {minimumFractionDigits: 2}));
+                    $('#totalIngresos').text('$' + data.TotalIngresos.toLocaleString('es-MX', {minimumFractionDigits: 2}));
+                    $('#balance').text('$' + data.Balance.toLocaleString('es-MX', {minimumFractionDigits: 2}));
+                    $('#numGastos').text(data.NumeroGastos + ' transacciones');
+                    $('#numIngresos').text(data.NumeroIngresos + ' transacciones');
+                    
+                    // Gráfico
+                    categoriasData.length = 0;
+                    data.GastosPorCategoria.forEach(g => categoriasData.push(g));
+                    inicializarGrafico();
+                    
+                    // Categorías
+                    actualizarListaCategorias(data.GastosPorCategoria);
+                } else {
+                    alert('Error: ' + response.Mensaje);
+                }
+            },
+            error: function() {
+                alert('Error al actualizar el dashboard');
+            }
+        });
+    }
+
+    function actualizarListaCategorias(categorias) {
+        const html = categorias.map(gasto => `
+            <div class="mb-3 p-3" style="background: #f8f9fa; border-radius: 12px; border-left: 4px solid ${gasto.Color};">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-${gasto.Icono} me-2" style="color: ${gasto.Color}; font-size: 1.5rem;"></i>
+                        <strong>${gasto.Categoria}</strong>
+                    </div>
+                    <span class="badge badge-custom" style="background: ${gasto.Color}20; color: ${gasto.Color};">
+                        ${gasto.Porcentaje}%
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span style="font-size: 1.2rem; font-weight: 700;">$${gasto.Total.toLocaleString('es-MX', {minimumFractionDigits: 2})}</span>
+                    <small class="text-muted">${gasto.Cantidad} transacciones</small>
+                </div>
+            </div>
+        `).join('');
+        
+        $('#categoriasList').html(html || '<div class="text-center py-4"><i class="fas fa-inbox fa-3x mb-3" style="color: var(--border);"></i><p class="text-muted">No hay gastos registrados</p></div>');
+    }
+</script>
+}
